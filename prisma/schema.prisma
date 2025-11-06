@@ -15,25 +15,35 @@ datasource db {
 }
 
 model Post {
-  id      Int     @id @default(autoincrement())
-  title   String
-  content String?
+  id        Int      @id @default(autoincrement())
+  title     String
+  content   String?
+  createdAt DateTime @default(now())
+
+  // relation to User
+  userId String
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model User {
   id            String    @id
   name          String
-  email         String
+  email         String    @unique
   emailVerified Boolean   @default(false)
   image         String?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @default(now()) @updatedAt
+
+  // auth relations
   sessions      Session[]
   accounts      Account[]
 
-  @@unique([email])
+  // back-relation
+  posts         Post[]
+
   @@map("user")
 }
+
 
 model Session {
   id        String   @id
